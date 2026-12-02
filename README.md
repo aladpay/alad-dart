@@ -52,6 +52,19 @@ if (webhookIsPaid(event)) {
 
 Webhooks are not yet signed — confirm with `getCheckout` before fulfilling.
 
+## Examples
+
+- [`example/example.dart`](example/example.dart) — create, fetch and verify.
+- [`example/shop.dart`](example/shop.dart) — a small `dart:io` web shop with a pay button,
+  success page, webhook handler and a `/verify` endpoint.
+
+```bash
+ALAD_API_KEY=lk_test_... PUBLIC_URL=https://your-tunnel.example dart run example/shop.dart
+```
+
+In a Flutter app, call your own backend to create the checkout (never ship your API key in
+the app), then open `payUrl` with `url_launcher` or a WebView.
+
 ## License
 
 MIT
