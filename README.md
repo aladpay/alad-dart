@@ -1,17 +1,17 @@
-# alad
+# alad_dart
 
 Official Dart / Flutter client for the [Alad](https://alad.et) payments API —
 hosted checkout and payment verification for Ethiopian banks and wallets.
 
 ```yaml
 dependencies:
-  alad: ^0.1.0
+  alad_dart: ^0.1.0
 ```
 
 ## Usage
 
 ```dart
-import 'package:alad/alad.dart';
+import 'package:alad_dart/alad_dart.dart';
 
 final alad = Alad('lk_live_...'); // your API key
 

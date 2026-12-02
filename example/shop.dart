@@ -12,7 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:alad/alad.dart';
+import 'package:alad_dart/alad_dart.dart';
 
 const productName = 'Habesha coffee, 500g';
 const productPrice = 250.0;

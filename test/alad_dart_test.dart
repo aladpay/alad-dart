@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:alad/alad.dart';
+import 'package:alad_dart/alad_dart.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';

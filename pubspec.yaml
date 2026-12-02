@@ -1,12 +1,19 @@
-name: alad
+name: alad_dart
 description: Official Dart and Flutter client for the Alad payments API — hosted checkout and payment verification.
 version: 0.1.0
 homepage: https://alad.et
 repository: https://github.com/aladpay/alad-dart
+issue_tracker: https://github.com/aladpay/alad-dart/issues
+topics:
+  - payments
+  - payment-gateway
+  - checkout
+  - ethiopia
+  - telebirr
 environment:
   sdk: ^3.0.0
 dependencies:
   http: ^1.2.0
 dev_dependencies:
-  lints: ^4.0.0
+  lints: ^6.1.0
   test: ^1.24.0

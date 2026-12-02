@@ -1,5 +1,5 @@
 /// Official Dart/Flutter client for the Alad payments API.
-library alad;
+library;
 
 export 'src/client.dart' show Alad, defaultBaseUrl, version;
 export 'src/exception.dart';

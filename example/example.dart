@@ -3,7 +3,7 @@
 //   ALAD_API_KEY=lk_live_... dart run example/example.dart
 import 'dart:io';
 
-import 'package:alad/alad.dart';
+import 'package:alad_dart/alad_dart.dart';
 
 Future<void> main() async {
   final alad = Alad(Platform.environment['ALAD_API_KEY'] ?? 'lk_live_...');
