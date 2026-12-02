@@ -1,0 +1,72 @@
+# Publishes alad_dart to pub.dev when a version tag (v1.2.3) is pushed.
+#
+# Creating a GitHub Release with a new tag also pushes that tag, so it triggers this too.
+# pub.dev authenticates the job with GitHub OIDC (no secrets). It only accepts tokens from
+# tag pushes in aladpay/alad-dart that match `v{{version}}` and run in the `pub.dev` environment.
+# Configured at https://pub.dev/packages/alad_dart/admin.
+name: Publish to pub.dev
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions: { contents: read }
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - name: Tag matches pubspec version
+        run: |
+          version=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '[:space:]')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $version (expected v$version)."
+            exit 1
+          fi
+          if ! grep -q "^## $version\b" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## $version' entry."
+            exit 1
+          fi
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - run: dart pub publish --dry-run
+
+  publish:
+    name: Publish
+    needs: verify
+    permissions:
+      id-token: write # Required for pub.dev's OIDC authentication.
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub.dev
+      use-flutter: false
+
+  release:
+    name: GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the release if it doesn't exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists."
+          else
+            notes=$(awk -v v="## $version" '$0 ~ "^"v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
+            printf '%s\n\nhttps://pub.dev/packages/alad_dart/versions/%s\n' "$notes" "$version" > notes.md
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi
